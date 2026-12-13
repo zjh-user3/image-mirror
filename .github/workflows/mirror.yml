@@ -1,0 +1,23 @@
+name: mirror-image
+on: workflow_dispatch
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Aliyun ACR
+        run: |
+          echo "${{ secrets.ALIYUN_PASSWORD }}" | docker login \
+            crpi-trv6cus1rjc7of5t.cn-hangzhou.personal.cr.aliyuncs.com \
+            -u "${{ secrets.ALIYUN_USER }}" \
+            --password-stdin
+
+      - name: Pull from ghcr and push to Aliyun
+        run: |
+          docker pull ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_latest
+          docker tag ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_latest \
+            crpi-trv6cus1rjc7of5t.cn-hangzhou.personal.cr.aliyuncs.com/xiaohaodexiaozhi/xiaozhi-server:latest
+          docker push crpi-trv6cus1rjc7of5t.cn-hangzhou.personal.cr.aliyuncs.com/xiaohaodexiaozhi/xiaozhi-server:latest
+
+      - name: Show result
+        run: docker images
